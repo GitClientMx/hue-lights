@@ -35,12 +35,21 @@ internal sealed class FakeBridge : HttpMessageHandler
     /// <summary>Een verzoek op dit pad krijgt pas antwoord als de taak klaar is.</summary>
     public ConcurrentDictionary<string, Task> Gates { get; } = new();
 
+    /// <summary>Hoeveel verbindingen zijn opgeruimd.</summary>
+    public int Closed { get; private set; }
+
     public static HttpResponseMessage Json(string body, HttpStatusCode status = HttpStatusCode.OK) =>
         new(status) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
 
     public HueConnector Connector() => new(_ => this);
 
     public IBridge Connect() => Connector().Connect(Address, "test-key", new CertificatePin());
+
+    protected override void Dispose(bool disposing)
+    {
+        Closed++;
+        base.Dispose(disposing);
+    }
 
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {

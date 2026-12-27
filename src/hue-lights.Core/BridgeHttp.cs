@@ -3,7 +3,7 @@ using System.Net.Sockets;
 namespace hue_lights.Core;
 
 /// <summary>Verzoeken met een tijdslimiet, en met een duidelijke fout bij een onbekend certificaat.</summary>
-internal sealed class BridgeHttp(HttpMessageHandler handler, CertificatePin? pin)
+internal sealed class BridgeHttp(HttpMessageHandler handler, CertificatePin? pin) : IDisposable
 {
     private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(8);
 
@@ -49,6 +49,8 @@ internal sealed class BridgeHttp(HttpMessageHandler handler, CertificatePin? pin
             throw new HueException("error_certificate_changed");
         }
     }
+
+    public void Dispose() => client.Dispose();
 
     // Na de slaapstand kan een verbinding stilletjes dood zijn. Met keep-alive merkt de eventstream dat en verbindt hij opnieuw.
     private static async ValueTask<Stream> ConnectAsync(SocketsHttpConnectionContext context, CancellationToken cancellation)

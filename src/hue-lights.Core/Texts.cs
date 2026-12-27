@@ -79,10 +79,17 @@ public sealed class Texts : INotifyPropertyChanged
             "De bridge kan deze lamp niet bereiken. Staat er stroom op?"),
         ["error_bridge_status"] = ("The bridge answered with status {0}.", "De bridge antwoordde met status {0}."),
         ["error_bridge_message"] = ("The bridge reports: {0}", "De bridge meldt: {0}"),
+        ["error_bridge_answer"] = (
+            "The bridge gave an answer the app does not understand. Is the address correct?",
+            "De bridge gaf een antwoord dat de app niet begrijpt. Klopt het adres?"),
         ["error_discovery_rate"] = (
             "The search service has been used too often. Try again later or enter the address yourself.",
             "De zoekdienst is even te vaak gebruikt. Probeer het later of vul het adres zelf in."),
         ["error_discovery_status"] = ("The search service answered with status {0}.", "De zoekdienst antwoordde met status {0}."),
+
+        ["error_discovery_answer"] = (
+            "The search service gave an answer the app does not understand. Enter the address yourself.",
+            "De zoekdienst gaf een antwoord dat de app niet begrijpt. Vul het adres zelf in."),
 
         // Instellingen: stap 1
         ["step_bridge"] = ("Bridge", "Bridge"),

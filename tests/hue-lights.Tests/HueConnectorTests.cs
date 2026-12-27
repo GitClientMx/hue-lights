@@ -9,10 +9,13 @@ public class HueConnectorTests
     private readonly FakeBridge fake = new();
 
     [Theory]
-    [InlineData("ftp://192.168.2.3", "https://192.168.2.3")]
-    [InlineData("http://192.168.2.3:80", "https://192.168.2.3:80")]
+    [InlineData("ftp://192.168.2.3", null)]
+    [InlineData("http://192.168.2.3:80", "https://192.168.2.3")]
     [InlineData("192.168.2.3:443", "https://192.168.2.3")]
-    [InlineData("5", "https://0.0.0.5")]
+    [InlineData("HTTPS://192.168.2.3:8443", "https://192.168.2.3:8443")]
+    [InlineData("[fe80::1]:80", "https://[fe80::1]")]
+    [InlineData("5", null)]
+    [InlineData("192.168.2", null)]
     [InlineData("192.168.2.3:poort", null)]
     public void NormalizesUnusualAddresses(string input, string? expected) => Assert.Equal(expected, BridgeAddress.Normalize(input));
 
@@ -38,6 +41,46 @@ public class HueConnectorTests
         Assert.Equal([404], failed.Values);
 
         Task CreateKey() => fake.Connector().CreateKeyAsync(FakeBridge.Address, new CertificatePin());
+    }
+
+    [Theory]
+    [InlineData("<html>")]
+    [InlineData("[]")]
+    [InlineData("{}")]
+    [InlineData("""[{"iets":"anders"}]""")]
+    [InlineData("""[{"error":{"type":"tekst"}}]""")]
+    public async Task UnexpectedPairingAnswerIsExplained(string answer)
+    {
+        fake.Answers["POST /api"] = () => FakeBridge.Json(answer);
+
+        HueException error = await Assert.ThrowsAsync<HueException>(() => fake.Connector().CreateKeyAsync(FakeBridge.Address, new CertificatePin()));
+
+        Assert.Equal("error_bridge_answer", error.Key);
+    }
+
+    [Theory]
+    [InlineData("<html>")]
+    [InlineData("{}")]
+    [InlineData("""[{"id":"a"}]""")]
+    public async Task UnexpectedDiscoveryAnswerIsExplained(string answer)
+    {
+        fake.Answers["GET /"] = () => FakeBridge.Json(answer);
+
+        HueException error = await Assert.ThrowsAsync<HueException>(fake.Connector().DiscoverAsync);
+
+        Assert.Equal("error_discovery_answer", error.Key);
+    }
+
+    [Fact]
+    public async Task ClosesTheConnectionAfterDiscoveryAndPairing()
+    {
+        fake.Answers["GET /"] = () => FakeBridge.Json("[]");
+        fake.Answers["POST /api"] = () => FakeBridge.Json("""[{"success":{"username":"test-key"}}]""");
+
+        await fake.Connector().DiscoverAsync();
+        await fake.Connector().CreateKeyAsync(FakeBridge.Address, new CertificatePin());
+
+        Assert.Equal(2, fake.Closed);
     }
 
     [Fact]

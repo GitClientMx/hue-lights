@@ -26,12 +26,24 @@ public sealed class SettingsTests : PanelTests
     }
 
     [Fact]
-    public void NullListsInTheFileStayNull()
+    public void NullListsInTheFileBecomeEmpty()
     {
         Store.Save();
-        File.WriteAllText(SettingsPath, """{"RoomOrder":null}""");
+        File.WriteAllText(SettingsPath, """{"RoomOrder":null,"HiddenRooms":null}""");
 
-        Assert.Null(new SettingsStore(SettingsPath).Current.RoomOrder);
+        AppSettings loaded = new SettingsStore(SettingsPath).Current;
+
+        Assert.Empty(loaded.RoomOrder);
+        Assert.Empty(loaded.HiddenRooms);
+    }
+
+    [Fact]
+    public void UnreadableFileStartsFresh()
+    {
+        // Een map op de plek van het bestand geeft dezelfde fout als ontbrekende leesrechten.
+        Directory.CreateDirectory(SettingsPath);
+
+        Assert.Null(new SettingsStore(SettingsPath).Current.Address);
     }
 
     [Fact]
@@ -127,6 +139,33 @@ public sealed class SettingsTests : PanelTests
         await search;
 
         Assert.True(settings.CanSearch);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task LateSearchResultLeavesPairingAlone(bool found)
+    {
+        var search = new TaskCompletionSource();
+        var pair = new TaskCompletionSource();
+        Fake.Gates["GET /"] = search.Task;
+        Fake.Gates["POST /api"] = pair.Task;
+        Fake.Answers["GET /"] = () => found ? FakeBridge.Json("""[{"internalipaddress":"192.168.1.99"}]""") : throw new HttpRequestException();
+        Fake.Answers["POST /api"] = () => FakeBridge.Json("""[{"success":{"username":"test-key"}}]""");
+        SettingsViewModel settings = CreatePanel().Settings;
+        settings.Address = "192.168.1.10";
+
+        Task searching = settings.SearchAsync();
+        Task pairing = settings.PairAsync();
+        search.SetResult();
+        await searching;
+
+        Assert.Equal(("192.168.1.10", NoticeState.Busy), (settings.Address, settings.MessageState));
+        Assert.True(settings.CanSearch);
+        Assert.False(settings.CanPair);
+        pair.SetResult();
+        await pairing;
+        Assert.Equal(FakeBridge.Address, Store.Current.Address);
     }
 
     [Fact]

@@ -10,11 +10,26 @@ public static class BridgeAddress
 
         if (scheme >= 0)
         {
+            if (host[..scheme].ToLowerInvariant() is not ("http" or "https"))
+            {
+                return null;
+            }
+
             host = host[(scheme + 3)..];
         }
 
-        return Uri.TryCreate($"https://{host}", UriKind.Absolute, out Uri? uri) && uri.Host.Length > 0
-            ? $"https://{uri.Authority}"
-            : null;
+        if (!Uri.TryCreate($"https://{host}", UriKind.Absolute, out Uri? uri) || uri.Host.Length == 0)
+        {
+            return null;
+        }
+
+        // Uri vult een half IP-adres aan: '5' wordt 0.0.0.5. Dat is een tikfout en geen adres.
+        if (uri.HostNameType == UriHostNameType.IPv4 && !host.StartsWith(uri.Host, StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        // Poort 80 hoort bij http, en we verbinden altijd via https.
+        return $"https://{(uri.Port == 80 ? uri.Host : uri.Authority)}";
     }
 }

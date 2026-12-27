@@ -19,7 +19,7 @@ public sealed class SettingsViewModel : ObservableObject
     private readonly SettingsStore store;
     private readonly HueConnector connector;
 
-    // Weggaan of opnieuw koppelen breekt een lopende koppeling af.
+    // Weggaan of opnieuw koppelen breekt een lopende koppeling of zoekopdracht af.
     private int pairing;
 
     private string address = "";
@@ -103,6 +103,7 @@ public sealed class SettingsViewModel : ObservableObject
     public async Task SearchAsync()
     {
         StopPairing();
+        int attempt = pairing;
         CanSearch = false;
         ShowMessage(Texts["searching"], NoticeState.Busy);
 
@@ -110,7 +111,11 @@ public sealed class SettingsViewModel : ObservableObject
         {
             IReadOnlyList<string> addresses = await connector.DiscoverAsync();
 
-            if (addresses.Count == 0)
+            if (attempt != pairing)
+            {
+                // Er loopt intussen iets anders; dat houdt zijn eigen adres en melding.
+            }
+            else if (addresses.Count == 0)
             {
                 ShowMessage(Texts["no_bridge_found"], NoticeState.Error);
             }
@@ -130,7 +135,10 @@ public sealed class SettingsViewModel : ObservableObject
         }
         catch (Exception error)
         {
-            ShowMessage(error is HttpRequestException or TimeoutException ? Texts["discovery_unreachable"] : MainViewModel.Describe(error, Texts), NoticeState.Error);
+            if (attempt == pairing)
+            {
+                ShowMessage(error is HttpRequestException or TimeoutException ? Texts["discovery_unreachable"] : MainViewModel.Describe(error, Texts), NoticeState.Error);
+            }
         }
 
         CanSearch = true;
