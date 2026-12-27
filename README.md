@@ -34,3 +34,18 @@ dotnet build -p:EnableWindowsTargeting=true
 ```sh
 dotnet test -p:EnableWindowsTargeting=true
 ```
+
+## Installer
+
+```powershell
+powershell -ExecutionPolicy Bypass -File installer\build.ps1
+```
+
+This needs [Inno Setup 6](https://jrsoftware.org/isinfo.php) (6.3 or later) and writes `out\hue-lights-setup-<version>.exe`. The version comes from
+`src/hue-lights/hue-lights.csproj`. The installer is for 64-bit Windows, contains .NET, and installs for the current user without
+administrator rights.
+
+It is not signed, so SmartScreen can warn when someone downloads it: choose **More info**, then **Run anyway**.
+
+Uninstalling keeps `%LOCALAPPDATA%\hue-lights`, with the application key of the bridge in it. Delete that folder yourself if you do
+not want to keep it.
