@@ -6,7 +6,6 @@ namespace hue_lights.Core.ViewModels;
 /// <summary>Het venster: de lampen per kamer, de meldingen en het instellingenscherm.</summary>
 public sealed class MainViewModel : ObservableObject
 {
-    private static readonly TimeSpan ReconnectDelay = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan RefreshDelay = TimeSpan.FromMilliseconds(300);
 
     private readonly SettingsStore store;
@@ -49,6 +48,8 @@ public sealed class MainViewModel : ObservableObject
     }
 
     public Texts Texts { get; }
+
+    public TimeSpan ReconnectDelay { get; set; } = TimeSpan.FromSeconds(5);
 
     public SettingsViewModel Settings { get; }
 
@@ -93,15 +94,22 @@ public sealed class MainViewModel : ObservableObject
     public ICommand CloseSettingsCommand { get; }
 
     /// <summary>Verbindt met de bewaarde bridge en toont de lampen.</summary>
-    public async Task LoadAsync()
+    public Task LoadAsync() => LoadAsync(retry: false);
+
+    private async Task LoadAsync(bool retry)
     {
         int request = ++latestRequest;
         AppSettings settings = store.Current;
 
         stream?.Cancel();
         bridge = null;
-        ClearError();
-        Status = Texts["loading"];
+
+        // Bij opnieuw proberen blijft de fout staan tot het lukt.
+        if (!retry)
+        {
+            ClearError();
+            Status = Texts["loading"];
+        }
 
         if (settings.Address is null || settings.Key is null)
         {
@@ -126,6 +134,8 @@ public sealed class MainViewModel : ObservableObject
 
             if (request != latestRequest)
             {
+                connection.Dispose();
+
                 return;
             }
 
@@ -136,20 +146,29 @@ public sealed class MainViewModel : ObservableObject
             }
 
             bridge = connection;
+            ClearError();
             Render(lights);
             stream = new CancellationTokenSource();
             _ = WatchAsync(connection, stream.Token);
         }
         catch (Exception failure)
         {
+            connection.Dispose();
+
             if (request != latestRequest)
             {
                 return;
             }
 
+            bridge = null;
             ClearRooms();
             Status = "";
             ShowError(failure);
+
+            if (IsTemporary(failure))
+            {
+                _ = RetryAsync(request);
+            }
         }
     }
 
@@ -203,7 +222,21 @@ public sealed class MainViewModel : ObservableObject
 
     public void SaveOrder()
     {
-        store.Current.RoomOrder = [.. Rooms.Select(room => room.Key)];
+        List<string> order = [.. Rooms.Select(room => room.Key)];
+        string? previous = null;
+
+        // Een kamer die nu ontbreekt, houdt zijn plek achter de kamer die er al voor stond.
+        foreach (string key in store.Current.RoomOrder)
+        {
+            if (!order.Contains(key))
+            {
+                order.Insert(previous is null ? 0 : order.IndexOf(previous) + 1, key);
+            }
+
+            previous = key;
+        }
+
+        store.Current.RoomOrder = order;
         store.Save();
     }
 
@@ -265,6 +298,10 @@ public sealed class MainViewModel : ObservableObject
 
         Status = string.Join(", ", parts);
     }
+
+    // Een geweigerde key of een ander certificaat gaat niet vanzelf over; een bridge die nog opstart wel.
+    private static bool IsTemporary(Exception failure) =>
+        failure is HttpRequestException or TimeoutException or HueException { Key: "error_bridge_status" };
 
     // Alles waarvoor de regels opnieuw opgebouwd moeten worden, in plaats van alleen bijgewerkt.
     private static IEnumerable<object> LayoutOf(IEnumerable<Light> lights) =>
@@ -378,6 +415,16 @@ public sealed class MainViewModel : ObservableObject
         }
 
         refreshing = false;
+    }
+
+    private async Task RetryAsync(int request)
+    {
+        await Task.Delay(ReconnectDelay);
+
+        if (request == latestRequest)
+        {
+            await LoadAsync(retry: true);
+        }
     }
 
     private async Task WatchAsync(IBridge connection, CancellationToken cancellation)

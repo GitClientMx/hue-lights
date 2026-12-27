@@ -15,9 +15,10 @@ public sealed class AppSettings
     /// <summary>De gekozen taal (en of nl), of null voor de taal van Windows.</summary>
     public string? Language { get; set; }
 
-    public List<string> RoomOrder { get; set; } = [];
+    // In een zelf aangepast bestand kan null staan; dan geldt een lege lijst.
+    public List<string> RoomOrder { get; set => field = value ?? []; } = [];
 
-    public List<string> HiddenRooms { get; set; } = [];
+    public List<string> HiddenRooms { get; set => field = value ?? []; } = [];
 }
 
 /// <summary>Leest en bewaart de instellingen in een JSON-bestand.</summary>
@@ -55,7 +56,7 @@ public sealed class SettingsStore
         {
             return JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(path)) ?? new AppSettings();
         }
-        catch (Exception error) when (error is IOException or JsonException)
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException)
         {
             return new AppSettings();
         }

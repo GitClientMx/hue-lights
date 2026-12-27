@@ -1,7 +1,7 @@
 namespace hue_lights.Core;
 
 /// <summary>Wat het paneel van een bridge nodig heeft.</summary>
-public interface IBridge
+public interface IBridge : IDisposable
 {
     /// <summary>Haalt alle lampen op, gesorteerd op naam.</summary>
     Task<IReadOnlyList<Light>> GetLightsAsync();

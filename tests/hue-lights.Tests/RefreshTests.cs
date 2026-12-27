@@ -87,15 +87,59 @@ public sealed class RefreshTests : PanelTests
     }
 
     [Fact]
-    public async Task OrderForgetsRoomsThatAreMissing()
+    public async Task TemporaryFailureRetriesUntilTheBridgeAnswers()
     {
-        Store.Current.RoomOrder = ["verdwenen", "none", "r1"];
+        Func<HttpResponseMessage> lights = Fake.Answers[GetLights];
+        int attempts = 0;
+        Fake.Answers[GetLights] = () => ++attempts < 3 ? FakeBridge.Json("", HttpStatusCode.ServiceUnavailable) : lights();
+        var events = new TaskCompletionSource();
+        Fake.Gates[Events] = events.Task;
+        Store.Current.Address = FakeBridge.Address;
+        Store.Current.Key = "test-key";
+        MainViewModel panel = CreatePanel();
+        panel.ReconnectDelay = TimeSpan.FromMilliseconds(1);
+        List<string> errors = [];
+        panel.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(MainViewModel.Error))
+            {
+                errors.Add(panel.Error);
+            }
+        };
+
+        await panel.LoadAsync();
+        await Until(() => panel.Status == "3 lampen, 2 aan, 1 niet bereikbaar");
+
+        // Eén keer getoond en één keer gewist, zonder knipperen; de twee mislukte verbindingen zijn opgeruimd.
+        Assert.Equal(["De bridge antwoordde met status 503.", ""], errors);
+        Assert.Equal(2, Fake.Closed);
+    }
+
+    [Fact]
+    public async Task RejectedKeyIsNotRetried()
+    {
+        Fake.Answers[GetLights] = () => FakeBridge.Json("", HttpStatusCode.Forbidden);
+        Store.Current.Address = FakeBridge.Address;
+        Store.Current.Key = "test-key";
+        MainViewModel panel = CreatePanel();
+        panel.ReconnectDelay = TimeSpan.Zero;
+
+        await panel.LoadAsync();
+
+        // Zonder wachttijd zou een nieuwe poging hier al verstuurd zijn.
+        Assert.Equal(1, CountRequests(GetLights));
+    }
+
+    [Fact]
+    public async Task OrderKeepsThePlaceOfMissingRooms()
+    {
+        Store.Current.RoomOrder = ["weg1", "none", "weg2", "weg3", "r1"];
         MainViewModel panel = await LoadPanel();
         Assert.Equal(["none", "r1"], panel.Rooms.Select(room => room.Key));
 
-        panel.SaveOrder();
+        panel.MoveRoom(panel.Rooms[1], up: true);
 
-        Assert.Equal(["none", "r1"], Store.Current.RoomOrder);
+        Assert.Equal(["weg1", "r1", "none", "weg2", "weg3"], Store.Current.RoomOrder);
     }
 
     private static string Lights(string secondName, string firstOn, double brightness) => $$$"""

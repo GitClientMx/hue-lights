@@ -80,6 +80,8 @@ internal sealed class HueBridge(BridgeHttp http, string address, string key) : I
         }
     }
 
+    public void Dispose() => http.Dispose();
+
     private static bool IsRelevant(string line)
     {
         if (!line.StartsWith("data:", StringComparison.Ordinal))
