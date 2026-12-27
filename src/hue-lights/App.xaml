@@ -172,9 +172,7 @@
                                         <Thumb Width="14" Focusable="False">
                                             <Thumb.Template>
                                                 <ControlTemplate TargetType="Thumb">
-                                                    <Border Background="{DynamicResource Lamplight}">
-                                                        <Rectangle Width="3" Height="18" RadiusX="1.5" RadiusY="1.5" Opacity="0.45" Fill="{DynamicResource Ink}" />
-                                                    </Border>
+                                                    <Border Background="{DynamicResource Lamplight}" />
                                                 </ControlTemplate>
                                             </Thumb.Template>
                                         </Thumb>
