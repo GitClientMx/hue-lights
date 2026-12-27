@@ -10,7 +10,7 @@ public enum NoticeState
     Error,
 }
 
-/// <summary>Het instellingenscherm: de bridge zoeken en koppelen, de demo, een eigen key en de taal.</summary>
+/// <summary>Het instellingenscherm: de bridge zoeken en koppelen, een eigen key en de taal.</summary>
 public sealed class SettingsViewModel : ObservableObject
 {
     // De bridge geeft na een druk op de knop 30 seconden de tijd; we wachten iets langer.
@@ -36,7 +36,6 @@ public sealed class SettingsViewModel : ObservableObject
         SearchCommand = new RelayCommand(() => _ = SearchAsync());
         PairCommand = new RelayCommand(() => _ = PairAsync());
         SaveCommand = new RelayCommand(Save);
-        DemoCommand = new RelayCommand(StartDemo);
     }
 
     /// <summary>Er is een andere verbinding gekozen.</summary>
@@ -86,8 +85,6 @@ public sealed class SettingsViewModel : ObservableObject
     public ICommand PairCommand { get; }
 
     public ICommand SaveCommand { get; }
-
-    public ICommand DemoCommand { get; }
 
     /// <summary>Vult het scherm met de bewaarde instellingen.</summary>
     public void Open()
@@ -216,19 +213,11 @@ public sealed class SettingsViewModel : ObservableObject
         Store(target, key, null);
     }
 
-    private void StartDemo()
-    {
-        store.Current.Demo = true;
-        store.Save();
-        Saved?.Invoke();
-    }
-
     private void Store(string target, string key, string? fingerprint)
     {
         store.Current.Address = target;
         store.Current.Key = key;
         store.Current.Fingerprint = fingerprint;
-        store.Current.Demo = false;
         store.Save();
         Saved?.Invoke();
     }

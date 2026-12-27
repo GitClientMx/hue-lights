@@ -12,8 +12,6 @@ public sealed class AppSettings
     /// <summary>De vingerafdruk van het certificaat van de bridge; zie CertificatePin.</summary>
     public string? Fingerprint { get; set; }
 
-    public bool Demo { get; set; }
-
     /// <summary>De gekozen taal (en of nl), of null voor de taal van Windows.</summary>
     public string? Language { get; set; }
 

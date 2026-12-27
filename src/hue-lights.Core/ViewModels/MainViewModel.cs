@@ -13,7 +13,6 @@ public sealed class MainViewModel : ObservableObject
     private readonly HueConnector connector;
 
     private IBridge? bridge;
-    private DemoBridge? demo;
     private CancellationTokenSource? stream;
     private bool refreshing;
     private bool outdated;
@@ -23,7 +22,6 @@ public sealed class MainViewModel : ObservableObject
 
     private string status = "";
     private string error = "";
-    private bool isDemo;
     private bool settingsOpen;
 
     public MainViewModel(SettingsStore store, Texts texts, HueConnector connector)
@@ -39,10 +37,8 @@ public sealed class MainViewModel : ObservableObject
             _ = LoadAsync();
         };
 
-        // De namen van de verzonnen lampen volgen de taal, dus de demo begint opnieuw.
         Settings.LanguageChanged += () =>
         {
-            demo = null;
             Raise(nameof(Title));
             _ = LoadAsync();
         };
@@ -50,7 +46,6 @@ public sealed class MainViewModel : ObservableObject
         RefreshCommand = new RelayCommand(() => _ = LoadAsync());
         OpenSettingsCommand = new RelayCommand(OpenSettings);
         CloseSettingsCommand = new RelayCommand(CloseSettings);
-        LeaveDemoCommand = new RelayCommand(LeaveDemo);
     }
 
     public Texts Texts { get; }
@@ -66,8 +61,6 @@ public sealed class MainViewModel : ObservableObject
 
     /// <summary>Staat los van Status, zodat automatisch bijwerken een fout niet meteen wist.</summary>
     public string Error { get => error; private set => Set(ref error, value); }
-
-    public bool IsDemo { get => isDemo; private set => Set(ref isDemo, value); }
 
     public bool SettingsOpen
     {
@@ -99,9 +92,7 @@ public sealed class MainViewModel : ObservableObject
 
     public ICommand CloseSettingsCommand { get; }
 
-    public ICommand LeaveDemoCommand { get; }
-
-    /// <summary>Verbindt met de bewaarde bridge (of de demo) en toont de lampen.</summary>
+    /// <summary>Verbindt met de bewaarde bridge en toont de lampen.</summary>
     public async Task LoadAsync()
     {
         int request = ++latestRequest;
@@ -111,9 +102,8 @@ public sealed class MainViewModel : ObservableObject
         bridge = null;
         ClearError();
         Status = Texts["loading"];
-        IsDemo = settings.Demo;
 
-        if (!settings.Demo && (settings.Address is null || settings.Key is null))
+        if (settings.Address is null || settings.Key is null)
         {
             ClearRooms();
             Status = Texts["need_pairing"];
@@ -128,7 +118,7 @@ public sealed class MainViewModel : ObservableObject
         }
 
         var pin = new CertificatePin(settings.Fingerprint);
-        IBridge connection = settings.Demo ? demo ??= new DemoBridge(Texts) : connector.Connect(settings.Address!, settings.Key!, pin);
+        IBridge connection = connector.Connect(settings.Address, settings.Key, pin);
 
         try
         {
@@ -139,7 +129,7 @@ public sealed class MainViewModel : ObservableObject
                 return;
             }
 
-            if (!settings.Demo && settings.Fingerprint != pin.Fingerprint)
+            if (settings.Fingerprint != pin.Fingerprint)
             {
                 settings.Fingerprint = pin.Fingerprint;
                 store.Save();
@@ -298,14 +288,6 @@ public sealed class MainViewModel : ObservableObject
     {
         Settings.StopPairing();
         SettingsOpen = false;
-    }
-
-    private void LeaveDemo()
-    {
-        store.Current.Demo = false;
-        store.Save();
-        CloseSettings();
-        _ = LoadAsync();
     }
 
     private void ClearRooms()

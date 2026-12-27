@@ -1,0 +1,9 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="Ground" Color="#171614" />
+    <SolidColorBrush x:Key="Ink" Color="#F5F2EA" />
+    <SolidColorBrush x:Key="Muted" Color="#B5AFA2" />
+    <SolidColorBrush x:Key="Bar" Color="#2B2925" />
+    <SolidColorBrush x:Key="Track" Color="#7A756A" />
+    <SolidColorBrush x:Key="Lamplight" Color="#806200" />
+</ResourceDictionary>

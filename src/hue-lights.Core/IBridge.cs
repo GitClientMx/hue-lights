@@ -1,6 +1,6 @@
 namespace hue_lights.Core;
 
-/// <summary>Wat het paneel van een bridge nodig heeft. Er is een echte (HueBridge) en een verzonnen (DemoBridge).</summary>
+/// <summary>Wat het paneel van een bridge nodig heeft.</summary>
 public interface IBridge
 {
     /// <summary>Haalt alle lampen op, gesorteerd op naam.</summary>
@@ -9,7 +9,7 @@ public interface IBridge
     /// <summary>Zet één lamp aan of uit.</summary>
     Task SetLightAsync(string id, bool on);
 
-    /// <summary>Zet de helderheid van een lamp, als percentage van 1 tot 100.</summary>
+    /// <summary>Zet een lamp aan op deze helderheid, een percentage van 1 tot 100.</summary>
     Task SetBrightnessAsync(string id, double brightness);
 
     /// <summary>Zet alle lampen van een kamer in één keer aan of uit.</summary>

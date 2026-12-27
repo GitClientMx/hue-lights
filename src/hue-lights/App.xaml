@@ -8,66 +8,179 @@
             <local:VisibleWhenConverter x:Key="VisibleWhen" />
             <local:VisibleWhenConverter x:Key="HiddenWhen" Inverse="True" />
 
+            <Geometry x:Key="PowerIcon">M12,3 V11 M6.5,7 A8,8 0 1 0 17.5,7</Geometry>
+            <Geometry x:Key="UpIcon">M12,19 V5 M6,11 L12,5 L18,11</Geometry>
+            <Geometry x:Key="BackIcon">M19,12 H5 M11,6 L5,12 L11,18</Geometry>
+            <Geometry x:Key="HideIcon">M2,12 C2,12 5.5,6 12,6 C18.5,6 22,12 22,12 C22,12 18.5,18 12,18 C5.5,18 2,12 2,12 Z M4,20 L20,4</Geometry>
+            <Geometry x:Key="RefreshIcon">M20,11 A8,8 0 1 0 17.7,16.7 M20,4 V11 H13</Geometry>
+            <Geometry x:Key="SettingsIcon">M4,7 H13 M19,7 H20 M4,17 H5 M11,17 H20 M13.5,7 A2.5,2.5 0 1 0 18.5,7 A2.5,2.5 0 1 0 13.5,7 M5.5,17 A2.5,2.5 0 1 0 10.5,17 A2.5,2.5 0 1 0 5.5,17</Geometry>
+
             <Style x:Key="Hint" TargetType="TextBlock">
-                <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource Muted}" />
                 <Setter Property="TextWrapping" Value="Wrap" />
             </Style>
 
             <Style x:Key="Card" TargetType="Border">
-                <Setter Property="Padding" Value="14" />
+                <Setter Property="Padding" Value="16" />
                 <Setter Property="Margin" Value="0,0,0,12" />
-                <Setter Property="CornerRadius" Value="8" />
-                <Setter Property="BorderThickness" Value="1" />
-                <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
-                <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
-            </Style>
-
-            <Style x:Key="Notice" TargetType="Border">
-                <Setter Property="Padding" Value="10,8" />
-                <Setter Property="Margin" Value="0,0,0,12" />
-                <Setter Property="CornerRadius" Value="4" />
-                <Setter Property="BorderThickness" Value="3,0,0,0" />
-                <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
-                <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+                <Setter Property="CornerRadius" Value="14" />
+                <Setter Property="Background" Value="{DynamicResource Bar}" />
             </Style>
 
             <Style x:Key="FocusRing">
                 <Setter Property="Control.Template">
                     <Setter.Value>
                         <ControlTemplate>
-                            <Rectangle Margin="-3" RadiusX="4" RadiusY="4" StrokeThickness="2"
-                                       Stroke="{DynamicResource TextFillColorPrimaryBrush}" />
+                            <Rectangle Margin="-3" RadiusX="15" RadiusY="15" StrokeThickness="2" Stroke="{DynamicResource Ink}" />
                         </ControlTemplate>
                     </Setter.Value>
                 </Setter>
             </Style>
 
-            <!-- Een schuifschakelaar; WPF heeft er zelf geen. -->
+            <Style x:Key="Flat" TargetType="Button">
+                <Setter Property="Height" Value="44" />
+                <Setter Property="Padding" Value="16,0" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+                <Setter Property="Background" Value="{DynamicResource Bar}" />
+                <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Face" CornerRadius="12" Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Face" Property="Opacity" Value="0.75" />
+                                </Trigger>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter Property="Opacity" Value="0.4" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource Flat}">
+                <Setter Property="Foreground" Value="{DynamicResource Ground}" />
+                <Setter Property="Background" Value="{DynamicResource Ink}" />
+            </Style>
+
+            <!-- Een vierkante knop met een pictogram; de inhoud is de tekening. -->
+            <Style x:Key="Icon" TargetType="Button" BasedOn="{StaticResource Flat}">
+                <Setter Property="Width" Value="44" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="ContentTemplate">
+                    <Setter.Value>
+                        <DataTemplate>
+                            <Viewbox Width="20" Height="20">
+                                <Path Width="24" Height="24" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                      Stroke="{DynamicResource Ink}" Data="{Binding}" />
+                            </Viewbox>
+                        </DataTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- De aan-uitknop naast een lichtbalk. -->
+            <Style x:Key="Power" TargetType="ToggleButton">
+                <Setter Property="Width" Value="48" />
+                <Setter Property="Height" Value="48" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ToggleButton">
+                            <Border x:Name="Face" CornerRadius="14" BorderThickness="2" BorderBrush="{DynamicResource Ink}" Background="Transparent">
+                                <Viewbox Width="20" Height="20">
+                                    <Path x:Name="Mark" Width="24" Height="24" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                          Stroke="{DynamicResource Ink}" Data="{StaticResource PowerIcon}" />
+                                </Viewbox>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="Face" Property="Background" Value="{DynamicResource Ink}" />
+                                    <Setter TargetName="Face" Property="BorderThickness" Value="0" />
+                                    <Setter TargetName="Mark" Property="Stroke" Value="{DynamicResource Ground}" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- De schuifschakelaar van een kamer; WPF heeft er zelf geen. -->
             <Style x:Key="Switch" TargetType="ToggleButton">
-                <Setter Property="Width" Value="36" />
-                <Setter Property="Height" Value="20" />
+                <Setter Property="Width" Value="52" />
+                <Setter Property="Height" Value="30" />
                 <Setter Property="Cursor" Value="Hand" />
                 <Setter Property="VerticalAlignment" Value="Center" />
                 <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="ToggleButton">
-                            <Border x:Name="Track" CornerRadius="10" BorderThickness="1" Background="Transparent"
-                                    BorderBrush="{DynamicResource TextFillColorSecondaryBrush}">
-                                <Ellipse x:Name="Knob" Width="12" Height="12" Margin="3,0" HorizontalAlignment="Left"
-                                         Fill="{DynamicResource TextFillColorSecondaryBrush}" />
+                            <Border x:Name="Track" CornerRadius="15" Background="{DynamicResource Track}">
+                                <Ellipse x:Name="Knob" Width="22" Height="22" Margin="4,0" HorizontalAlignment="Left" Fill="{DynamicResource Ground}" />
                             </Border>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsChecked" Value="True">
-                                    <Setter TargetName="Track" Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}" />
-                                    <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+                                    <Setter TargetName="Track" Property="Background" Value="{DynamicResource Ink}" />
                                     <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right" />
-                                    <Setter TargetName="Knob" Property="Fill" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
                                 </Trigger>
                                 <Trigger Property="IsEnabled" Value="False">
                                     <Setter Property="Opacity" Value="0.4" />
                                 </Trigger>
                             </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <Style x:Key="LightPart" TargetType="RepeatButton">
+                <Setter Property="Focusable" Value="False" />
+                <Setter Property="IsTabStop" Value="False" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="RepeatButton">
+                            <Border Background="{DynamicResource Lamplight}" />
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- De lichtbalk: een schuif waarvan het deel vóór de greep licht geeft. De muis loopt via MainWindow.xaml.cs. -->
+            <Style x:Key="LightBar" TargetType="Slider">
+                <Setter Property="Minimum" Value="1" />
+                <Setter Property="Maximum" Value="100" />
+                <Setter Property="SmallChange" Value="1" />
+                <Setter Property="LargeChange" Value="10" />
+                <Setter Property="Cursor" Value="SizeWE" />
+                <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Slider">
+                            <Border Background="Transparent">
+                                <Track x:Name="PART_Track" Visibility="{Binding IsLit, Converter={StaticResource VisibleWhen}}">
+                                    <Track.DecreaseRepeatButton>
+                                        <RepeatButton Style="{StaticResource LightPart}" />
+                                    </Track.DecreaseRepeatButton>
+                                    <Track.Thumb>
+                                        <Thumb Width="14" Focusable="False">
+                                            <Thumb.Template>
+                                                <ControlTemplate TargetType="Thumb">
+                                                    <Border Background="{DynamicResource Lamplight}">
+                                                        <Rectangle Width="3" Height="18" RadiusX="1.5" RadiusY="1.5" Opacity="0.45" Fill="{DynamicResource Ink}" />
+                                                    </Border>
+                                                </ControlTemplate>
+                                            </Thumb.Template>
+                                        </Thumb>
+                                    </Track.Thumb>
+                                </Track>
+                            </Border>
                         </ControlTemplate>
                     </Setter.Value>
                 </Setter>

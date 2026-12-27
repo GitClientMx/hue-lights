@@ -6,208 +6,186 @@
         xmlns:vm="clr-namespace:hue_lights.Core.ViewModels;assembly=hue-lights.Core"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance vm:MainViewModel}"
-        Title="{Binding Texts[app_name]}" Width="420" Height="760" MinWidth="380" MinHeight="400">
+        Background="{DynamicResource Ground}" Foreground="{DynamicResource Ink}"
+        FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="15"
+        Title="{Binding Texts[app_name]}" Width="440" Height="900" MinWidth="410" MinHeight="400">
     <Window.Resources>
         <DataTemplate DataType="{x:Type vm:LightViewModel}">
-            <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}">
-                <StackPanel>
-                    <!-- Net als bij een label schakelt een klik op de hele regel. -->
-                    <DockPanel x:Name="Row" Background="Transparent" Cursor="Hand" MouseLeftButtonUp="OnLightClick">
-                        <Ellipse x:Name="Lamp" Width="10" Height="10" Margin="3,0,10,0"
-                                 Stroke="{DynamicResource TextFillColorTertiaryBrush}" />
-                        <ToggleButton DockPanel.Dock="Right" Style="{StaticResource Switch}" Margin="8"
-                                      IsChecked="{Binding IsOn}" IsEnabled="{Binding CanSwitch}"
-                                      AutomationProperties.Name="{Binding Name}" />
-                        <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" Text="{Binding State}"
-                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                        <TextBlock x:Name="LightName" VerticalAlignment="Center" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+            <DockPanel x:Name="Row" Margin="0,0,0,6">
+                <ToggleButton DockPanel.Dock="Right" Style="{StaticResource Power}" Margin="8,0,0,0"
+                              IsChecked="{Binding IsOn}" IsEnabled="{Binding CanSwitch}" AutomationProperties.Name="{Binding Name}" />
+                <Grid Height="48">
+                    <Grid Background="{DynamicResource Bar}" SizeChanged="OnBarSizeChanged">
+                        <Border Background="Transparent" MouseLeftButtonUp="OnBarClick" Cursor="Hand"
+                                Visibility="{Binding ShowSlider, Converter={StaticResource HiddenWhen}}">
+                            <Border Background="{DynamicResource Lamplight}" Visibility="{Binding IsLit, Converter={StaticResource VisibleWhen}}" />
+                        </Border>
+                        <Slider Style="{StaticResource LightBar}" Value="{Binding SliderValue}" IsEnabled="{Binding CanDim}"
+                                Visibility="{Binding ShowSlider, Converter={StaticResource VisibleWhen}}"
+                                PreviewMouseLeftButtonDown="OnDimMouseDown" PreviewMouseMove="OnDimMouseMove"
+                                PreviewMouseLeftButtonUp="OnDimMouseUp" LostMouseCapture="OnDimEnded"
+                                AutomationProperties.Name="{Binding BrightnessLabel}" />
+                    </Grid>
+                    <DockPanel Margin="16,0" IsHitTestVisible="False">
+                        <TextBlock DockPanel.Dock="Right" Margin="8,0,0,0" VerticalAlignment="Center" Text="{Binding State}" />
+                        <TextBlock VerticalAlignment="Center" FontWeight="SemiBold" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
                     </DockPanel>
-                    <Slider Margin="20,0,8,6" Minimum="1" Maximum="100" SmallChange="1" LargeChange="10"
-                            TickFrequency="1" IsSnapToTickEnabled="True" IsMoveToPointEnabled="True"
-                            Value="{Binding SliderValue}"
-                            Visibility="{Binding ShowSlider, Converter={StaticResource VisibleWhen}}"
-                            Thumb.DragStarted="OnSliderDragStarted" Thumb.DragCompleted="OnSliderDragCompleted"
-                            AutomationProperties.Name="{Binding BrightnessLabel}" />
-                </StackPanel>
-            </Border>
+                </Grid>
+            </DockPanel>
             <DataTemplate.Triggers>
-                <DataTrigger Binding="{Binding Light.On}" Value="True">
-                    <Setter TargetName="Lamp" Property="Fill" Value="#FFC83D" />
-                    <Setter TargetName="Lamp" Property="Stroke" Value="#E8A200" />
-                </DataTrigger>
                 <DataTrigger Binding="{Binding Reachable}" Value="False">
-                    <Setter TargetName="Row" Property="Cursor" Value="Arrow" />
-                    <Setter TargetName="Lamp" Property="Opacity" Value="0.5" />
-                    <Setter TargetName="LightName" Property="Opacity" Value="0.5" />
+                    <Setter TargetName="Row" Property="Opacity" Value="0.55" />
                 </DataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>
 
         <DataTemplate x:Key="RoomTemplate" DataType="{x:Type vm:RoomViewModel}">
-            <StackPanel x:Name="Section" Background="Transparent" AllowDrop="True" DragOver="OnRoomDragOver" Margin="0,0,0,16"
+            <StackPanel Background="Transparent" AllowDrop="True" DragOver="OnRoomDragOver" Margin="0,0,0,12"
                         Visibility="{Binding IsHidden, Converter={StaticResource HiddenWhen}}">
-                <DockPanel Background="Transparent" Cursor="SizeAll"
+                <DockPanel Background="Transparent" Cursor="SizeAll" Margin="0,0,0,4"
                            MouseLeftButtonDown="OnHeadingMouseDown" MouseMove="OnHeadingMouseMove">
-                    <Label Focusable="True" IsTabStop="True" Padding="2" Margin="0,0,4,0" VerticalAlignment="Center"
-                           FocusVisualStyle="{StaticResource FocusRing}" KeyDown="OnGripKeyDown"
-                           ToolTip="{Binding Texts[grip_title]}" AutomationProperties.Name="{Binding GripLabel}">
-                        <Path Data="M2,2h2v2h-2z M7,2h2v2h-2z M2,7h2v2h-2z M7,7h2v2h-2z M2,12h2v2h-2z M7,12h2v2h-2z"
-                              Fill="{DynamicResource TextFillColorTertiaryBrush}" />
-                    </Label>
-                    <ToggleButton DockPanel.Dock="Right" Style="{StaticResource Switch}" Margin="4,8,8,8"
+                    <ToggleButton DockPanel.Dock="Right" Style="{StaticResource Switch}" Margin="4,0,0,0"
                                   IsChecked="{Binding IsOn}" IsEnabled="{Binding CanSwitch}"
                                   Visibility="{Binding HasSwitch, Converter={StaticResource VisibleWhen}}"
                                   AutomationProperties.Name="{Binding SwitchLabel}" />
-                    <Button DockPanel.Dock="Right" Padding="5" Margin="6,0,2,0" Background="Transparent" BorderThickness="0"
-                            Cursor="Hand" Command="{Binding HideCommand}" ToolTip="{Binding Texts[hide_room]}"
-                            AutomationProperties.Name="{Binding HideLabel}">
-                        <!-- Een doorgestreept oog. -->
-                        <Viewbox Width="16" Height="16">
-                            <Path Width="24" Height="24" StrokeThickness="2" Stroke="{DynamicResource TextFillColorSecondaryBrush}"
-                                  Data="M2,12 C2,12 5.5,6 12,6 C18.5,6 22,12 22,12 C22,12 18.5,18 12,18 C5.5,18 2,12 2,12 Z M9.5,12 A2.5,2.5 0 1 0 14.5,12 A2.5,2.5 0 1 0 9.5,12 M4,20 L20,4" />
-                        </Viewbox>
-                    </Button>
-                    <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" Text="{Binding Counter}"
-                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                    <TextBlock VerticalAlignment="Center" FontWeight="SemiBold" FontSize="15" Text="{Binding Name}"
-                               TextTrimming="CharacterEllipsis" />
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Icon}" Content="{StaticResource HideIcon}"
+                            Command="{Binding HideCommand}" ToolTip="{Binding Texts[hide_room]}" AutomationProperties.Name="{Binding HideLabel}" />
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Icon}" Content="{StaticResource UpIcon}"
+                            Click="OnMoveUpClick" KeyDown="OnMoveKeyDown"
+                            ToolTip="{Binding Texts[grip_title]}" AutomationProperties.Name="{Binding GripLabel}" />
+                    <TextBlock DockPanel.Dock="Right" Margin="10,2,0,0" VerticalAlignment="Center" FontSize="14" Text="{Binding Counter}"
+                               Foreground="{DynamicResource Muted}" />
+                    <TextBlock VerticalAlignment="Center" FontWeight="Bold" FontSize="19" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
                 </DockPanel>
                 <ItemsControl ItemsSource="{Binding Lights}" Focusable="False" />
             </StackPanel>
         </DataTemplate>
 
         <DataTemplate x:Key="HiddenRoomTemplate" DataType="{x:Type vm:RoomViewModel}">
-            <DockPanel Margin="0,4" Visibility="{Binding IsHidden, Converter={StaticResource VisibleWhen}}">
-                <Button DockPanel.Dock="Right" Margin="10,0,0,0" Content="{Binding Texts[show]}" Command="{Binding ShowCommand}"
-                        AutomationProperties.Name="{Binding ShowLabel}" />
-                <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" Text="{Binding Counter}"
-                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                <TextBlock VerticalAlignment="Center" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-            </DockPanel>
+            <Button Style="{StaticResource Flat}" Margin="0,0,8,8" Content="{Binding Name}" Command="{Binding ShowCommand}"
+                    ToolTip="{Binding Texts[show]}" AutomationProperties.Name="{Binding ShowLabel}"
+                    Visibility="{Binding IsHidden, Converter={StaticResource VisibleWhen}}" />
         </DataTemplate>
     </Window.Resources>
 
     <DockPanel>
         <!-- De kop en de meldingen blijven in beeld, ook als je onderaan de lijst schakelt. -->
-        <StackPanel DockPanel.Dock="Top" Margin="16,12,16,0">
-            <DockPanel Margin="0,0,0,8">
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal"
+        <StackPanel DockPanel.Dock="Top" Margin="20,16,20,12">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top"
                             Visibility="{Binding SettingsOpen, Converter={StaticResource HiddenWhen}}">
-                    <Button Content="{Binding Texts[refresh]}" Command="{Binding RefreshCommand}" />
-                    <Button x:Name="SettingsButton" Margin="6,0,0,0" Content="{Binding Texts[settings]}" Command="{Binding OpenSettingsCommand}" />
+                    <Button Style="{StaticResource Icon}" Background="{DynamicResource Bar}" Content="{StaticResource RefreshIcon}"
+                            Command="{Binding RefreshCommand}" ToolTip="{Binding Texts[refresh]}" AutomationProperties.Name="{Binding Texts[refresh]}" />
+                    <Button x:Name="SettingsButton" Style="{StaticResource Icon}" Background="{DynamicResource Bar}" Margin="8,0,0,0"
+                            Content="{StaticResource SettingsIcon}" Command="{Binding OpenSettingsCommand}"
+                            ToolTip="{Binding Texts[settings]}" AutomationProperties.Name="{Binding Texts[settings]}" />
                 </StackPanel>
-                <Button DockPanel.Dock="Right" Content="{Binding Texts[back]}" Command="{Binding CloseSettingsCommand}"
+                <Button DockPanel.Dock="Right" Style="{StaticResource Icon}" Background="{DynamicResource Bar}" VerticalAlignment="Top"
+                        Content="{StaticResource BackIcon}" Command="{Binding CloseSettingsCommand}"
+                        ToolTip="{Binding Texts[back]}" AutomationProperties.Name="{Binding Texts[back]}"
                         Visibility="{Binding SettingsOpen, Converter={StaticResource VisibleWhen}}" />
-                <TextBlock VerticalAlignment="Center" FontSize="20" FontWeight="SemiBold" Text="{Binding Title}" />
+                <StackPanel>
+                    <TextBlock FontSize="34" FontWeight="Bold" LineHeight="38" LineStackingStrategy="BlockLineHeight" Text="{Binding Title}" />
+                    <TextBlock Style="{StaticResource Hint}" Margin="0,2,0,0" Text="{Binding Status}"
+                               Visibility="{Binding SettingsOpen, Converter={StaticResource HiddenWhen}}" />
+                </StackPanel>
             </DockPanel>
             <StackPanel Visibility="{Binding SettingsOpen, Converter={StaticResource HiddenWhen}}">
-                <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,10" Text="{Binding Status}"
-                           Visibility="{Binding Status, Converter={StaticResource VisibleWhen}}" />
-                <TextBlock Margin="0,0,0,10" TextWrapping="Wrap" Text="{Binding Error}"
+                <TextBlock Margin="0,10,0,0" TextWrapping="Wrap" Text="{Binding Error}"
                            Foreground="{DynamicResource SystemFillColorCriticalBrush}"
                            Visibility="{Binding Error, Converter={StaticResource VisibleWhen}}" />
             </StackPanel>
-            <Border Style="{StaticResource Notice}" BorderBrush="{DynamicResource SystemFillColorCautionBrush}"
-                    Visibility="{Binding IsDemo, Converter={StaticResource VisibleWhen}}">
-                <DockPanel>
-                    <Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="{Binding Texts[demo_leave]}" Command="{Binding LeaveDemoCommand}" />
-                    <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding Texts[demo_banner]}" />
-                </DockPanel>
-            </Border>
         </StackPanel>
 
         <Grid>
-            <ScrollViewer x:Name="LightsScroller" Focusable="False" VerticalScrollBarVisibility="Auto" Padding="16,0,16,12"
+            <ScrollViewer x:Name="LightsScroller" Focusable="False" VerticalScrollBarVisibility="Auto" Padding="20,4,20,12"
                           AllowDrop="True" DragOver="OnListDragOver" Drop="OnListDrop"
                           Visibility="{Binding SettingsOpen, Converter={StaticResource HiddenWhen}}">
                 <StackPanel>
                     <ItemsControl Focusable="False" ItemsSource="{Binding Rooms}" ItemTemplate="{StaticResource RoomTemplate}" />
-                    <Expander Header="{Binding HiddenTitle}"
-                              Visibility="{Binding HasHiddenRooms, Converter={StaticResource VisibleWhen}}">
-                        <ItemsControl Focusable="False" ItemsSource="{Binding Rooms}" ItemTemplate="{StaticResource HiddenRoomTemplate}" />
-                    </Expander>
+                    <StackPanel Visibility="{Binding HasHiddenRooms, Converter={StaticResource VisibleWhen}}">
+                        <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,8" Text="{Binding HiddenTitle}" />
+                        <ItemsControl Focusable="False" ItemsSource="{Binding Rooms}" ItemTemplate="{StaticResource HiddenRoomTemplate}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                    </StackPanel>
                 </StackPanel>
             </ScrollViewer>
 
-            <ScrollViewer x:Name="SettingsScroller" Focusable="False" VerticalScrollBarVisibility="Auto" Padding="16,4,16,12"
+            <ScrollViewer x:Name="SettingsScroller" Focusable="False" VerticalScrollBarVisibility="Auto" Padding="20,4,20,12"
                           DataContext="{Binding Settings}"
                           Visibility="{Binding DataContext.SettingsOpen, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource VisibleWhen}}">
                 <StackPanel>
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
-                            <TextBlock FontSize="15" FontWeight="SemiBold">
-                                <Run Text="1." /> <Run Text="{Binding Texts[step_bridge], Mode=OneWay}" />
-                            </TextBlock>
-                            <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,10" Text="{Binding Texts[bridge_hint]}" />
+                            <TextBlock FontSize="19" FontWeight="Bold" Text="{Binding Texts[step_bridge]}" />
+                            <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,12" Text="{Binding Texts[bridge_hint]}" />
                             <Label Padding="0,0,0,4" Content="{Binding Texts[address_label]}" Target="{Binding ElementName=AddressBox}" />
                             <DockPanel>
-                                <Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="{Binding Texts[search]}"
-                                        Command="{Binding SearchCommand}" IsEnabled="{Binding CanSearch}" />
-                                <TextBox x:Name="AddressBox" Text="{Binding Address, UpdateSourceTrigger=PropertyChanged}" />
+                                <Button DockPanel.Dock="Right" Style="{StaticResource Flat}" Background="{DynamicResource Ground}" Margin="8,0,0,0"
+                                        Content="{Binding Texts[search]}" Command="{Binding SearchCommand}" IsEnabled="{Binding CanSearch}" />
+                                <TextBox x:Name="AddressBox" VerticalContentAlignment="Center" Text="{Binding Address, UpdateSourceTrigger=PropertyChanged}" />
                             </DockPanel>
                         </StackPanel>
                     </Border>
 
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
-                            <TextBlock FontSize="15" FontWeight="SemiBold">
-                                <Run Text="2." /> <Run Text="{Binding Texts[step_pair], Mode=OneWay}" />
-                            </TextBlock>
-                            <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,10" Text="{Binding Texts[pair_hint]}" />
-                            <Button Style="{DynamicResource AccentButtonStyle}" HorizontalAlignment="Left"
+                            <TextBlock FontSize="19" FontWeight="Bold" Text="{Binding Texts[step_pair]}" />
+                            <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,12" Text="{Binding Texts[pair_hint]}" />
+                            <Button Style="{StaticResource Primary}" HorizontalAlignment="Left" Padding="24,0"
                                     Content="{Binding Texts[pair]}" Command="{Binding PairCommand}" IsEnabled="{Binding CanPair}" />
                         </StackPanel>
                     </Border>
 
-                    <Border Visibility="{Binding Message, Converter={StaticResource VisibleWhen}}">
-                        <Border.Style>
-                            <Style TargetType="Border" BasedOn="{StaticResource Notice}">
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding MessageState}" Value="Ok">
-                                        <Setter Property="BorderBrush" Value="{DynamicResource SystemFillColorSuccessBrush}" />
-                                    </DataTrigger>
-                                    <DataTrigger Binding="{Binding MessageState}" Value="Error">
-                                        <Setter Property="BorderBrush" Value="{DynamicResource SystemFillColorCriticalBrush}" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Border.Style>
-                        <StackPanel>
-                            <TextBlock TextWrapping="Wrap" Text="{Binding Message}" />
-                            <ProgressBar Height="4" Margin="0,8,0,0">
-                                <ProgressBar.Style>
-                                    <Style TargetType="ProgressBar" BasedOn="{StaticResource {x:Type ProgressBar}}">
-                                        <Setter Property="Visibility" Value="Collapsed" />
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding MessageState}" Value="Busy">
-                                                <Setter Property="Visibility" Value="Visible" />
-                                                <Setter Property="IsIndeterminate" Value="True" />
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </ProgressBar.Style>
-                            </ProgressBar>
-                        </StackPanel>
-                    </Border>
+                    <StackPanel Margin="0,4,0,16" Visibility="{Binding Message, Converter={StaticResource VisibleWhen}}">
+                        <TextBlock TextWrapping="Wrap" FontWeight="SemiBold" Text="{Binding Message}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding MessageState}" Value="Ok">
+                                            <Setter Property="Foreground" Value="{DynamicResource SystemFillColorSuccessBrush}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding MessageState}" Value="Error">
+                                            <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <ProgressBar Height="4" Margin="0,8,0,0" Foreground="{DynamicResource Ink}">
+                            <ProgressBar.Style>
+                                <Style TargetType="ProgressBar" BasedOn="{StaticResource {x:Type ProgressBar}}">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding MessageState}" Value="Busy">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                            <Setter Property="IsIndeterminate" Value="True" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ProgressBar.Style>
+                        </ProgressBar>
+                    </StackPanel>
 
-                    <DockPanel Margin="0,0,0,12">
-                        <Button DockPanel.Dock="Right" Margin="12,0,0,0" Content="{Binding Texts[demo_try]}" Command="{Binding DemoCommand}" />
-                        <TextBlock Style="{StaticResource Hint}" VerticalAlignment="Center" Text="{Binding Texts[demo_hint]}" />
-                    </DockPanel>
-
-                    <Expander Margin="0,0,0,12" Header="{Binding Texts[manual]}">
+                    <Expander Margin="0,0,0,16" Header="{Binding Texts[manual]}">
                         <StackPanel>
-                            <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,10" Text="{Binding Texts[manual_hint]}" />
+                            <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,12" Text="{Binding Texts[manual_hint]}" />
                             <Label Padding="0,0,0,4" Content="{Binding Texts[key_label]}" Target="{Binding ElementName=KeyBox}" />
                             <DockPanel>
-                                <Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="{Binding Texts[save]}" Command="{Binding SaveCommand}" />
-                                <PasswordBox x:Name="KeyBox" PasswordChanged="OnKeyChanged" />
+                                <Button DockPanel.Dock="Right" Style="{StaticResource Flat}" Margin="8,0,0,0"
+                                        Content="{Binding Texts[save]}" Command="{Binding SaveCommand}" />
+                                <PasswordBox x:Name="KeyBox" VerticalContentAlignment="Center" PasswordChanged="OnKeyChanged" />
                             </DockPanel>
                         </StackPanel>
                     </Expander>
 
                     <DockPanel>
-                        <ComboBox x:Name="LanguageBox" DockPanel.Dock="Right" MinWidth="180" SelectedValuePath="Tag" SelectedValue="{Binding Language}">
+                        <ComboBox x:Name="LanguageBox" DockPanel.Dock="Right" MinWidth="190" SelectedValuePath="Tag" SelectedValue="{Binding Language}">
                             <ComboBoxItem Tag="" Content="{Binding Texts[language_auto]}" />
                             <ComboBoxItem Tag="en" Content="English" />
                             <ComboBoxItem Tag="nl" Content="Nederlands" />

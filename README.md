@@ -4,17 +4,16 @@ A Windows desktop app with XAML.
 
 Started with WPF (C# · .NET).
 
-Shows your Philips Hue lights per room: switch and dim them, switch a whole room, put rooms in your own order (drag the
-heading, or use the arrow keys on the grip) and hide rooms. The list updates itself when something changes elsewhere. The
+Shows your Philips Hue lights per room: every light is a bar that you drag to dim, with a button to switch it. Switch a whole room, put rooms in your own order (drag the
+heading, or use the arrow button and the arrow keys) and hide rooms. The list updates itself when something changes elsewhere. The
 interface is English and Dutch, and follows the light or dark theme of Windows. It does the same as the `hue-lights-plugin`
-browser extension.
+browser extension, without its demo mode.
 
 On first start the settings open: click **Search**, then **Pair**, and press the round button on the bridge within 30 seconds.
-No bridge? Click **Try the demo**.
 
 ## Layout
 
-- `src/hue-lights.Core`: the Hue API, demo bridge, settings, texts and view models. No WPF, so the tests also run on Linux.
+- `src/hue-lights.Core`: the Hue API, settings, texts and view models. No WPF, so the tests also run on Linux.
 - `src/hue-lights`: the WPF window.
 
 ## Data

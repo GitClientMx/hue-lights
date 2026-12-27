@@ -39,7 +39,7 @@ public sealed class RoomViewModel : ObservableObject
     public bool CanSwitch => !busy && Lights.Any(light => light.Reachable);
 
     public string Counter => OnCount > 0
-        ? Texts.Format("count_on", OnCount)
+        ? Texts.Format("room_count_on", OnCount, Lights.Count)
         : Texts[Lights.Any(light => light.Reachable) ? "room_all_off" : "room_unreachable"];
 
     public string SwitchLabel => Texts.Format("room_switch_label", Name);

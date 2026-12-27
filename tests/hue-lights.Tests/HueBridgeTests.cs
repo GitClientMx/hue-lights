@@ -47,7 +47,7 @@ public class HueBridgeTests
         await bridge.SetBrightnessAsync("l10", 25);
         await bridge.SetRoomAsync("g1", true);
 
-        Assert.Equal(["""{"on":{"on":false}}""", """{"dimming":{"brightness":25}}""", """{"on":{"on":true}}"""], fake.Requests.Select(request => request.Body));
+        Assert.Equal(["""{"on":{"on":false}}""", """{"on":{"on":true},"dimming":{"brightness":25}}""", """{"on":{"on":true}}"""], fake.Requests.Select(request => request.Body));
     }
 
     [Theory]

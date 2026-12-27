@@ -32,6 +32,7 @@ public sealed class Texts : INotifyPropertyChanged
         ["count_lights_one"] = ("{0} light", "{0} lamp"),
         ["count_lights_other"] = ("{0} lights", "{0} lampen"),
         ["count_on"] = ("{0} on", "{0} aan"),
+        ["room_count_on"] = ("{0} of {1} on", "{0} van {1} aan"),
         ["count_unreachable"] = ("{0} unreachable", "{0} niet bereikbaar"),
         ["room_all_off"] = ("all off", "alles uit"),
         ["room_unreachable"] = ("unreachable", "niet bereikbaar"),
@@ -40,14 +41,14 @@ public sealed class Texts : INotifyPropertyChanged
         // Stand van een lamp
         ["state_off"] = ("Off", "Uit"),
         ["state_on"] = ("On", "Aan"),
-        ["state_on_percent"] = ("On · {0}%", "Aan · {0}%"),
+        ["state_on_percent"] = ("{0}%", "{0}%"),
         ["state_unreachable"] = ("Unreachable", "Niet bereikbaar"),
 
         // Bediening
         ["brightness_label"] = ("Brightness of {0}", "Helderheid van {0}"),
         ["room_switch_label"] = ("All lights in {0}", "Alle lampen in {0}"),
-        ["grip_label"] = ("Move {0} with the up or down arrow", "{0} verplaatsen met pijl omhoog of omlaag"),
-        ["grip_title"] = ("Drag to move", "Sleep om te verplaatsen"),
+        ["grip_label"] = ("Move {0} up, or use the up and down arrow keys", "{0} omhoog verplaatsen, of gebruik pijl omhoog en omlaag"),
+        ["grip_title"] = ("Move up, or drag the heading", "Omhoog verplaatsen, of sleep de kop"),
         ["hide_room"] = ("Hide room", "Kamer verbergen"),
         ["hide_room_label"] = ("Hide {0}", "{0} verbergen"),
         ["hidden_rooms"] = ("Hidden rooms ({0})", "Verborgen kamers ({0})"),
@@ -110,24 +111,6 @@ public sealed class Texts : INotifyPropertyChanged
         ["pair_waiting"] = ("Now press the round button on the bridge. Waiting…", "Druk nu op de ronde knop op de bridge. Ik wacht…"),
         ["pair_timeout"] = ("The button was not pressed. Click Pair to try again.", "De knop is niet ingedrukt. Klik op Koppel om het opnieuw te proberen."),
         ["pair_no_answer"] = ("The bridge does not respond. Is the address correct?", "De bridge geeft geen antwoord. Klopt het adres?"),
-
-        // Demomodus
-        ["demo_hint"] = ("No bridge? Try it with made-up lights.", "Geen bridge? Probeer het met verzonnen lampen."),
-        ["demo_try"] = ("Try the demo", "Probeer de demo"),
-        ["demo_banner"] = ("Demo: these lights are made up.", "Demo: deze lampen zijn verzonnen."),
-        ["demo_leave"] = ("Leave demo", "Demo verlaten"),
-        ["demo_room_living"] = ("Living room", "Woonkamer"),
-        ["demo_room_kitchen"] = ("Kitchen", "Keuken"),
-        ["demo_room_bedroom"] = ("Bedroom", "Slaapkamer"),
-        ["demo_room_garden"] = ("Garden", "Tuin"),
-        ["demo_light_ceiling"] = ("Ceiling light", "Plafondlamp"),
-        ["demo_light_sofa"] = ("Sofa", "Bank"),
-        ["demo_light_dining"] = ("Dining table", "Eettafel"),
-        ["demo_light_counter"] = ("Counter", "Aanrecht"),
-        ["demo_light_island"] = ("Island", "Kookeiland"),
-        ["demo_light_bedside_left"] = ("Bedside left", "Nachtlampje links"),
-        ["demo_light_bedside_right"] = ("Bedside right", "Nachtlampje rechts"),
-        ["demo_light_garden"] = ("Garden light", "Tuinlamp"),
 
         // Instellingen: handmatig en taal
         ["manual"] = ("Set up manually", "Handmatig instellen"),

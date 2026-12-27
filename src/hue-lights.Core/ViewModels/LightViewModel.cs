@@ -1,6 +1,6 @@
 namespace hue_lights.Core.ViewModels;
 
-/// <summary>Een lamp in de lijst, met een schakelaar en soms een schuif.</summary>
+/// <summary>Een lamp in de lijst, met een schakelaar en soms een lichtbalk om te dimmen.</summary>
 public sealed class LightViewModel : ObservableObject
 {
     private readonly MainViewModel panel;
@@ -27,9 +27,14 @@ public sealed class LightViewModel : ObservableObject
 
     public bool Reachable => Light.Reachable;
 
-    public bool CanSwitch => Light.Reachable && !busy;
+    public bool CanSwitch => Light.Reachable && !busy && !dimming;
 
-    public bool ShowSlider => Light.On && Light.Brightness is not null;
+    public bool ShowSlider => Light.Reachable && Light.Brightness is not null;
+
+    public bool CanDim => ShowSlider && !busy;
+
+    /// <summary>Of de balk licht toont. Ook tijdens het slepen over een lamp die nog uit staat.</summary>
+    public bool IsLit => Light.On || Held;
 
     public string BrightnessLabel => panel.Texts.Format("brightness_label", Name);
 
@@ -80,7 +85,7 @@ public sealed class LightViewModel : ObservableObject
                 return panel.Texts["state_unreachable"];
             }
 
-            if (!Light.On)
+            if (!IsLit)
             {
                 return panel.Texts["state_off"];
             }
@@ -92,7 +97,11 @@ public sealed class LightViewModel : ObservableObject
     // Een schuif die je vasthoudt of die nog verstuurd wordt, verspringt niet onder je handen.
     private bool Held => dragging || dimming;
 
-    public void StartDrag() => dragging = true;
+    public void StartDrag()
+    {
+        dragging = true;
+        Raise("");
+    }
 
     public void EndDrag()
     {
@@ -158,23 +167,26 @@ public sealed class LightViewModel : ObservableObject
     // Er loopt per lamp één opdracht tegelijk; daarna gaat alleen de nieuwste stand van de schuif nog mee.
     private async Task DimAsync()
     {
-        if (dimming || Light.Brightness is not { } known || ToSlider(known) == sliderValue)
+        if (dimming || Light.Brightness is not { } known || (Light.On && ToSlider(known) == sliderValue))
         {
             return;
         }
 
         dimming = true;
+        Raise("");
 
         try
         {
-            while (Light.Brightness != sliderValue)
+            do
             {
                 double brightness = sliderValue;
                 await bridge.SetBrightnessAsync(Light.Id, brightness);
-                Light = Light with { Brightness = brightness };
+                Light = Light with { On = true, Brightness = brightness };
             }
+            while (Light.Brightness != sliderValue);
 
             panel.ClearError();
+            panel.UpdateSummary();
         }
         catch (Exception error)
         {

@@ -51,7 +51,7 @@ internal sealed class HueBridge(BridgeHttp http, string address, string key) : I
 
     public Task SetLightAsync(string id, bool on) => PutAsync($"light/{id}", new { on = new { on } });
 
-    public Task SetBrightnessAsync(string id, double brightness) => PutAsync($"light/{id}", new { dimming = new { brightness } });
+    public Task SetBrightnessAsync(string id, double brightness) => PutAsync($"light/{id}", new { on = new { on = true }, dimming = new { brightness } });
 
     public Task SetRoomAsync(string groupId, bool on) => PutAsync($"grouped_light/{groupId}", new { on = new { on } });
 
