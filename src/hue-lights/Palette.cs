@@ -23,14 +23,12 @@ public static class Palette
         };
 
         // ThemeMode is in code nog experimenteel, maar wisselen tijdens het draaien kan alleen hier.
-#pragma warning disable WPF0001
         Application.Current.ThemeMode = theme switch
         {
             "light" => ThemeMode.Light,
             "dark" => ThemeMode.Dark,
             _ => ThemeMode.System,
         };
-#pragma warning restore WPF0001
 
         var palette = new ResourceDictionary { Source = new Uri($"/hue-lights;component/Palettes/{(dark ? "Dark" : "Light")}.xaml", UriKind.Relative) };
         var merged = Application.Current.Resources.MergedDictionaries;
