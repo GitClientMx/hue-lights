@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/hue-lights/hue-lights.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/hue-lights.Tests/hue-lights.Tests.csproj" />
+  </Folder>
+</Solution>

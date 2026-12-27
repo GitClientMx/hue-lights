@@ -1,0 +1,16 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: docker # the label of your runner
+    container: mcr.microsoft.com/dotnet/sdk:10.0
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: dotnet build -p:EnableWindowsTargeting=true
+      - name: Test
+        run: dotnet test -p:EnableWindowsTargeting=true
