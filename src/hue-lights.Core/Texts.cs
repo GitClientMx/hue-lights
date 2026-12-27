@@ -18,7 +18,7 @@ public sealed class Texts : INotifyPropertyChanged
 
     public static IReadOnlyDictionary<string, (string English, string Dutch)> All { get; } = new Dictionary<string, (string, string)>
     {
-        ["app_name"] = ("Lights with Kaas", "Lampen met Kaas"),
+        ["app_name"] = ("Hue Lights", "Hue Lampen"),
 
         // Kop van het venster
         ["title_lights"] = ("Lights", "Lampen"),

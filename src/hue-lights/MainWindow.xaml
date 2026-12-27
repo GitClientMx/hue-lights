@@ -7,7 +7,7 @@
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance vm:MainViewModel}"
         Background="{DynamicResource Ground}" Foreground="{DynamicResource Ink}"
-        FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="15"
+        FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="13"
         Title="{Binding Texts[app_name]}" Width="440" Height="900" MinWidth="410" MinHeight="400">
     <Window.Resources>
         <DataTemplate DataType="{x:Type vm:LightViewModel}">
@@ -86,8 +86,8 @@
                         Visibility="{Binding SettingsOpen, Converter={StaticResource VisibleWhen}}" />
                 <StackPanel>
                     <TextBlock FontSize="34" FontWeight="Bold" LineHeight="38" LineStackingStrategy="BlockLineHeight" Text="{Binding Title}" />
-                    <TextBlock Style="{StaticResource Hint}" Margin="0,2,0,0" Text="{Binding Status}"
-                               Visibility="{Binding SettingsOpen, Converter={StaticResource HiddenWhen}}" />
+                    <!--<TextBlock Style="{StaticResource Hint}" Margin="0,2,0,0" Text="{Binding Status}"
+                               Visibility="{Binding SettingsOpen, Converter={StaticResource HiddenWhen}}" />-->
                 </StackPanel>
             </DockPanel>
             <StackPanel Visibility="{Binding SettingsOpen, Converter={StaticResource HiddenWhen}}">
