@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Net;
 using System.Text;
 using hue_lights.Core;
@@ -31,6 +32,9 @@ internal sealed class FakeBridge : HttpMessageHandler
 
     public List<(string Request, string Body, string? Key)> Requests { get; } = [];
 
+    /// <summary>Een verzoek op dit pad krijgt pas antwoord als de taak klaar is.</summary>
+    public ConcurrentDictionary<string, Task> Gates { get; } = new();
+
     public static HttpResponseMessage Json(string body, HttpStatusCode status = HttpStatusCode.OK) =>
         new(status) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
 
@@ -47,6 +51,11 @@ internal sealed class FakeBridge : HttpMessageHandler
         lock (Requests)
         {
             Requests.Add((name, body, key));
+        }
+
+        if (Gates.TryGetValue(name, out Task? gate))
+        {
+            await gate.WaitAsync(cancellationToken);
         }
 
         return Answers.TryGetValue(name, out Func<HttpResponseMessage>? answer) ? answer() : throw new HttpRequestException("onbereikbaar");
