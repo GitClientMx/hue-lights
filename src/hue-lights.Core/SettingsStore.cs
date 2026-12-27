@@ -15,6 +15,9 @@ public sealed class AppSettings
     /// <summary>De gekozen taal (en of nl), of null voor de taal van Windows.</summary>
     public string? Language { get; set; }
 
+    /// <summary>Het gekozen thema (light of dark), of null voor het thema van Windows.</summary>
+    public string? Theme { get; set; }
+
     // In een zelf aangepast bestand kan null staan; dan geldt een lege lijst.
     public List<string> RoomOrder { get; set => field = value ?? []; } = [];
 

@@ -119,7 +119,7 @@ public sealed class Texts : INotifyPropertyChanged
         ["pair_timeout"] = ("The button was not pressed. Click Pair to try again.", "De knop is niet ingedrukt. Klik op Koppel om het opnieuw te proberen."),
         ["pair_no_answer"] = ("The bridge does not respond. Is the address correct?", "De bridge geeft geen antwoord. Klopt het adres?"),
 
-        // Instellingen: handmatig en taal
+        // Instellingen: handmatig, taal en thema
         ["manual"] = ("Set up manually", "Handmatig instellen"),
         ["manual_hint"] = (
             "Do you already have an application key, or did only the address change?",
@@ -129,6 +129,10 @@ public sealed class Texts : INotifyPropertyChanged
         ["key_missing"] = ("Click Pair, or enter a key under Set up manually.", "Klik op Koppel, of vul bij Handmatig instellen een key in."),
         ["language_label"] = ("Language", "Taal"),
         ["language_auto"] = ("Automatic (Windows)", "Automatisch (Windows)"),
+        ["theme_label"] = ("Theme", "Thema"),
+        ["theme_auto"] = ("Automatic (Windows)", "Automatisch (Windows)"),
+        ["theme_light"] = ("Light", "Licht"),
+        ["theme_dark"] = ("Dark", "Donker"),
     };
 
     /// <summary>De tekst bij een sleutel. Een ontbrekende sleutel valt op door zichzelf terug te geven.</summary>

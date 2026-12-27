@@ -1,0 +1,55 @@
+<UserControl x:Class="hue_lights.CatsWithLantern"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Focusable="False">
+    <UserControl.Resources>
+        <!-- Een zittende kat die naar rechts reikt; de tweede kat is dezelfde, gespiegeld. -->
+        <GeometryGroup x:Key="Cat" FillRule="Nonzero">
+            <PathGeometry Figures="M24,90 C20,62 32,46 45,46 C58,46 70,62 66,90 Z" />
+            <EllipseGeometry Center="45,34" RadiusX="18" RadiusY="15" />
+            <PathGeometry Figures="M27,32 L28,9 L44,21 Z" />
+            <PathGeometry Figures="M63,32 L46,21 L62,9 Z" />
+        </GeometryGroup>
+        <Geometry x:Key="TailAndPaw">M28,86 C10,88 4,74 11,60 M58,64 C70,64 80,58 91,49</Geometry>
+        <GeometryGroup x:Key="Eyes">
+            <EllipseGeometry Center="39,33" RadiusX="2.6" RadiusY="3.6" />
+            <EllipseGeometry Center="52,33" RadiusX="2.6" RadiusY="3.6" />
+        </GeometryGroup>
+        <Geometry x:Key="Nose">M43.5,39 H47.5 L45.5,41.5 Z</Geometry>
+    </UserControl.Resources>
+
+    <Viewbox>
+        <Canvas Width="200" Height="92">
+            <Ellipse Canvas.Left="62" Canvas.Top="30" Width="76" Height="76" Opacity="0.55">
+                <Ellipse.Fill>
+                    <RadialGradientBrush>
+                        <GradientStop Offset="0" Color="#FFD02E" />
+                        <GradientStop Offset="1" Color="#00FFD02E" />
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+            </Ellipse>
+
+            <Path Data="{StaticResource Cat}" Fill="{DynamicResource Ink}" />
+            <Path Data="{StaticResource TailAndPaw}" Stroke="{DynamicResource Ink}" StrokeThickness="7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+            <Path Data="{StaticResource Eyes}" Fill="{DynamicResource Ground}" />
+            <Path Data="{StaticResource Nose}" Fill="{DynamicResource Ground}" />
+
+            <Canvas>
+                <Canvas.RenderTransform>
+                    <ScaleTransform ScaleX="-1" CenterX="100" />
+                </Canvas.RenderTransform>
+                <Path Data="{StaticResource Cat}" Fill="{DynamicResource Track}" />
+                <Path Data="{StaticResource TailAndPaw}" Stroke="{DynamicResource Track}" StrokeThickness="7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                <Path Data="{StaticResource Eyes}" Fill="{DynamicResource Ground}" />
+                <Path Data="{StaticResource Nose}" Fill="{DynamicResource Ground}" />
+            </Canvas>
+
+            <!-- De lantaarn: beugel, glas met vlam, kap en voet. -->
+            <Path Data="M91,55 V50 A9,9 0 0 1 109,50 V55" Stroke="{DynamicResource Ink}" StrokeThickness="2.5" />
+            <Rectangle Canvas.Left="89" Canvas.Top="60" Width="22" Height="24" Fill="{DynamicResource Lamplight}" Stroke="{DynamicResource Ink}" StrokeThickness="2.5" />
+            <Path Data="M100,64 C106,71 105,79 100,79 C95,79 94,71 100,64 Z" Fill="#FFF3C4" />
+            <Path Data="M85,61 L92,53 H108 L115,61 Z" Fill="{DynamicResource Ink}" />
+            <Rectangle Canvas.Left="85" Canvas.Top="84" Width="30" Height="6" RadiusX="2" RadiusY="2" Fill="{DynamicResource Ink}" />
+        </Canvas>
+    </Viewbox>
+</UserControl>

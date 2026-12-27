@@ -10,7 +10,7 @@ public enum NoticeState
     Error,
 }
 
-/// <summary>Het instellingenscherm: de bridge zoeken en koppelen, een eigen key en de taal.</summary>
+/// <summary>Het instellingenscherm: de bridge zoeken en koppelen, een eigen key, de taal en het thema.</summary>
 public sealed class SettingsViewModel : ObservableObject
 {
     // De bridge geeft na een druk op de knop 30 seconden de tijd; we wachten iets langer.
@@ -42,6 +42,8 @@ public sealed class SettingsViewModel : ObservableObject
     public event Action? Saved;
 
     public event Action? LanguageChanged;
+
+    public event Action? ThemeChanged;
 
     public Texts Texts { get; }
 
@@ -77,6 +79,23 @@ public sealed class SettingsViewModel : ObservableObject
             StopPairing();
             ShowMessage("");
             LanguageChanged?.Invoke();
+        }
+    }
+
+    /// <summary>De keuze in de lijst: leeg (volgt Windows), light of dark.</summary>
+    public string Theme
+    {
+        get => store.Current.Theme ?? "";
+        set
+        {
+            if (value == Theme)
+            {
+                return;
+            }
+
+            store.Current.Theme = value.Length > 0 ? value : null;
+            store.Save();
+            ThemeChanged?.Invoke();
         }
     }
 

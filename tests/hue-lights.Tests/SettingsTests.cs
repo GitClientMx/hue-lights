@@ -15,6 +15,7 @@ public sealed class SettingsTests : PanelTests
         Store.Current.Key = "test-key";
         Store.Current.Fingerprint = "AA";
         Store.Current.Language = "en";
+        Store.Current.Theme = "dark";
         Store.Current.RoomOrder = ["r2", "r1"];
         Store.Current.HiddenRooms = ["r1"];
         Store.Save();
@@ -232,5 +233,24 @@ public sealed class SettingsTests : PanelTests
         Assert.Null(Store.Current.Language);
         Assert.Equal("", settings.Language);
         Assert.Equal(1, changes);
+    }
+
+    [Fact]
+    public void ThemeIsSavedAndEmptyFollowsWindows()
+    {
+        SettingsViewModel settings = CreatePanel().Settings;
+        int changes = 0;
+        settings.ThemeChanged += () => changes++;
+
+        settings.Theme = "";
+        Assert.Equal(0, changes);
+
+        settings.Theme = "dark";
+        Assert.Equal("dark", new SettingsStore(SettingsPath).Current.Theme);
+        Assert.Equal(1, changes);
+
+        settings.Theme = "";
+        Assert.Null(new SettingsStore(SettingsPath).Current.Theme);
+        Assert.Equal(2, changes);
     }
 }
