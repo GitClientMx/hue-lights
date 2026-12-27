@@ -89,10 +89,12 @@ public sealed class SmokeTests : IDisposable
 
     private async Task CheckWindow()
     {
-        Palette.Apply(dark: true);
-        Color dark = Ground();
-        Palette.Apply(dark: false);
-        Assert.NotEqual(dark, Ground());
+        // De kleur van de tekst komt uit het thema van WPF zelf en moet meewisselen.
+        Palette.Apply("dark");
+        (Color, Color) dark = (Ground(), ThemeText());
+        Palette.Apply("light");
+        Assert.NotEqual(dark.Item1, Ground());
+        Assert.NotEqual(dark.Item2, ThemeText());
 
         var store = new SettingsStore(Path.Combine(folder, "settings.json"));
         store.Current.Address = FakeBridge.Address;
@@ -130,6 +132,8 @@ public sealed class SmokeTests : IDisposable
         Assert.True(((UIElement)window.FindName("SettingsScroller")).IsVisible);
         Assert.False(((UIElement)window.FindName("LightsScroller")).IsVisible);
         Assert.Equal("test-key", ((PasswordBox)window.FindName("KeyBox")).Password);
+        ((ComboBox)window.FindName("ThemeBox")).SelectedIndex = 2;
+        Assert.Equal("dark", store.Current.Theme);
         shown = ShownTexts(window);
         Assert.Contains(panel.HiddenTitle, shown);
         Assert.Contains("Keuken", shown);
@@ -143,6 +147,8 @@ public sealed class SmokeTests : IDisposable
     }
 
     private static Color Ground() => ((SolidColorBrush)Application.Current.FindResource("Ground")).Color;
+
+    private static Color ThemeText() => ((SolidColorBrush)Application.Current.FindResource("TextFillColorPrimaryBrush")).Color;
 
     private static string[] ShownTexts(Window window) =>
         [.. Descendants(window).OfType<TextBlock>().Where(text => text.IsVisible).Select(text => text.Text)];

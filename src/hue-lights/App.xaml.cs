@@ -10,15 +10,18 @@ namespace hue_lights;
 /// </summary>
 public partial class App : Application
 {
+    private SettingsStore? store;
+
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
 
-        Palette.Apply(Palette.IsDark);
+        store = new SettingsStore(SettingsStore.DefaultPath);
+        Palette.Apply(store.Current.Theme);
         SystemEvents.UserPreferenceChanged += OnPreferenceChanged;
 
-        var store = new SettingsStore(SettingsStore.DefaultPath);
         var panel = new MainViewModel(store, new Texts(store.Current.Language), new HueConnector());
+        panel.Settings.ThemeChanged += () => Palette.Apply(store.Current.Theme);
 
         new MainWindow(panel).Show();
         _ = panel.LoadAsync();
@@ -34,7 +37,7 @@ public partial class App : Application
     {
         if (e.Category == UserPreferenceCategory.General)
         {
-            Dispatcher.InvokeAsync(() => Palette.Apply(Palette.IsDark));
+            Dispatcher.InvokeAsync(() => Palette.Apply(store?.Current.Theme));
         }
     }
 }
