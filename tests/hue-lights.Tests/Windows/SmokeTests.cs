@@ -102,26 +102,39 @@ public sealed class SmokeTests : IDisposable
         var window = new MainWindow(panel) { Left = -10000, Top = -10000, WindowStartupLocation = WindowStartupLocation.Manual, ShowActivated = false, ShowInTaskbar = false };
         window.Show();
         await panel.LoadAsync();
+        panel.Rooms[0].HideCommand.Execute(null);
         window.UpdateLayout();
 
         Assert.True(window.IsLoaded);
-        Assert.Equal("Lampen met Kaas", window.Title);
-        string[] shown = [.. Descendants(window).OfType<TextBlock>().Where(text => text.IsVisible).Select(text => text.Text)];
+        Assert.Equal("Hue Lampen", window.Title);
+        string[] shown = ShownTexts(window);
         Assert.Contains("Lampen", shown);
-        Assert.Contains("8 lampen, 3 aan, 1 niet bereikbaar", shown);
         Assert.Contains("Woonkamer", shown);
         Assert.Contains("Plafondlamp", shown);
+        Assert.DoesNotContain("Keuken", shown);
+        Assert.DoesNotContain(panel.HiddenTitle, shown);
 
         panel.OpenSettingsCommand.Execute(null);
         window.UpdateLayout();
         Assert.True(((UIElement)window.FindName("SettingsScroller")).IsVisible);
         Assert.False(((UIElement)window.FindName("LightsScroller")).IsVisible);
         Assert.Equal("test-key", ((PasswordBox)window.FindName("KeyBox")).Password);
+        shown = ShownTexts(window);
+        Assert.Contains(panel.HiddenTitle, shown);
+        Assert.Contains("Keuken", shown);
+        Assert.DoesNotContain("Woonkamer", shown);
+
+        panel.Rooms[0].ShowCommand.Execute(null);
+        window.UpdateLayout();
+        Assert.DoesNotContain("Keuken", ShownTexts(window));
 
         window.Close();
     }
 
     private static Color Ground() => ((SolidColorBrush)Application.Current.FindResource("Ground")).Color;
+
+    private static string[] ShownTexts(Window window) =>
+        [.. Descendants(window).OfType<TextBlock>().Where(text => text.IsVisible).Select(text => text.Text)];
 
     private static IEnumerable<DependencyObject> Descendants(DependencyObject parent)
     {

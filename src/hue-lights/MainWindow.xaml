@@ -55,14 +55,14 @@
                             ToolTip="{Binding Texts[grip_title]}" AutomationProperties.Name="{Binding GripLabel}" />
                     <TextBlock DockPanel.Dock="Right" Margin="10,2,0,0" VerticalAlignment="Center" FontSize="14" Text="{Binding Counter}"
                                Foreground="{DynamicResource Muted}" />
-                    <TextBlock VerticalAlignment="Center" FontWeight="Bold" FontSize="19" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock VerticalAlignment="Center" FontWeight="Bold" FontSize="16" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
                 </DockPanel>
                 <ItemsControl ItemsSource="{Binding Lights}" Focusable="False" />
             </StackPanel>
         </DataTemplate>
 
         <DataTemplate x:Key="HiddenRoomTemplate" DataType="{x:Type vm:RoomViewModel}">
-            <Button Style="{StaticResource Flat}" Margin="0,0,8,8" Content="{Binding Name}" Command="{Binding ShowCommand}"
+            <Button Style="{StaticResource Flat}" Background="{DynamicResource Ground}" Margin="0,0,8,8" Content="{Binding Name}" Command="{Binding ShowCommand}"
                     ToolTip="{Binding Texts[show]}" AutomationProperties.Name="{Binding ShowLabel}"
                     Visibility="{Binding IsHidden, Converter={StaticResource VisibleWhen}}" />
         </DataTemplate>
@@ -101,19 +101,7 @@
             <ScrollViewer x:Name="LightsScroller" Focusable="False" VerticalScrollBarVisibility="Auto" Padding="20,4,20,12"
                           AllowDrop="True" DragOver="OnListDragOver" Drop="OnListDrop"
                           Visibility="{Binding SettingsOpen, Converter={StaticResource HiddenWhen}}">
-                <StackPanel>
-                    <ItemsControl Focusable="False" ItemsSource="{Binding Rooms}" ItemTemplate="{StaticResource RoomTemplate}" />
-                    <StackPanel Visibility="{Binding HasHiddenRooms, Converter={StaticResource VisibleWhen}}">
-                        <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,8" Text="{Binding HiddenTitle}" />
-                        <ItemsControl Focusable="False" ItemsSource="{Binding Rooms}" ItemTemplate="{StaticResource HiddenRoomTemplate}">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <WrapPanel />
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                        </ItemsControl>
-                    </StackPanel>
-                </StackPanel>
+                <ItemsControl Focusable="False" ItemsSource="{Binding Rooms}" ItemTemplate="{StaticResource RoomTemplate}" />
             </ScrollViewer>
 
             <ScrollViewer x:Name="SettingsScroller" Focusable="False" VerticalScrollBarVisibility="Auto" Padding="20,4,20,12"
@@ -192,6 +180,22 @@
                         </ComboBox>
                         <Label Padding="0" VerticalAlignment="Center" Content="{Binding Texts[language_label]}" Target="{Binding ElementName=LanguageBox}" />
                     </DockPanel>
+
+                    <!-- De kamers horen bij het venster, niet bij Settings. -->
+                    <Border Style="{StaticResource Card}" Margin="0,16,0,12"
+                            DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=Window}}"
+                            Visibility="{Binding HasHiddenRooms, Converter={StaticResource VisibleWhen}}">
+                        <StackPanel>
+                            <TextBlock FontSize="19" FontWeight="Bold" Margin="0,0,0,12" Text="{Binding HiddenTitle}" />
+                            <ItemsControl Focusable="False" ItemsSource="{Binding Rooms}" ItemTemplate="{StaticResource HiddenRoomTemplate}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
             </ScrollViewer>
         </Grid>
