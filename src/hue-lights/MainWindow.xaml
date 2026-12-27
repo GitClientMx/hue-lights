@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:hue_lights"
         xmlns:vm="clr-namespace:hue_lights.Core.ViewModels;assembly=hue-lights.Core"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance vm:MainViewModel}"
@@ -85,7 +86,10 @@
                         ToolTip="{Binding Texts[back]}" AutomationProperties.Name="{Binding Texts[back]}"
                         Visibility="{Binding SettingsOpen, Converter={StaticResource VisibleWhen}}" />
                 <StackPanel>
-                    <TextBlock FontSize="34" FontWeight="Bold" LineHeight="38" LineStackingStrategy="BlockLineHeight" Text="{Binding Title}" />
+                    <TextBlock FontSize="34" FontWeight="Bold" LineHeight="38" LineStackingStrategy="BlockLineHeight" Text="{Binding Title}"
+                               Visibility="{Binding SettingsOpen, Converter={StaticResource VisibleWhen}}" />
+                    <local:CatsWithLantern x:Name="Cats" Height="76" HorizontalAlignment="Left" AutomationProperties.Name="{Binding Title}"
+                                           Visibility="{Binding SettingsOpen, Converter={StaticResource HiddenWhen}}" />
                     <!--<TextBlock Style="{StaticResource Hint}" Margin="0,2,0,0" Text="{Binding Status}"
                                Visibility="{Binding SettingsOpen, Converter={StaticResource HiddenWhen}}" />-->
                 </StackPanel>

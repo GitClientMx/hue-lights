@@ -111,7 +111,8 @@ public sealed class SmokeTests : IDisposable
         Assert.True(window.IsLoaded);
         Assert.Equal("Hue Lampen", window.Title);
         string[] shown = ShownTexts(window);
-        Assert.Contains("Lampen", shown);
+        Assert.DoesNotContain("Lampen", shown);
+        Assert.True(((UIElement)window.FindName("Cats")).IsVisible);
         Assert.Contains("Woonkamer", shown);
         Assert.Contains("Plafondlamp", shown);
         Assert.DoesNotContain("Keuken", shown);
@@ -135,6 +136,8 @@ public sealed class SmokeTests : IDisposable
         ((ComboBox)window.FindName("ThemeBox")).SelectedIndex = 2;
         Assert.Equal("dark", store.Current.Theme);
         shown = ShownTexts(window);
+        Assert.Contains("Instellingen", shown);
+        Assert.False(((UIElement)window.FindName("Cats")).IsVisible);
         Assert.Contains(panel.HiddenTitle, shown);
         Assert.Contains("Keuken", shown);
         Assert.DoesNotContain("Woonkamer", shown);
