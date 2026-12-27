@@ -19,4 +19,8 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\hue-lights.Core\hue-lights.Core.csproj" />
+  </ItemGroup>
+
 </Project>
