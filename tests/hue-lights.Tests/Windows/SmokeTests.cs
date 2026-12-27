@@ -2,6 +2,7 @@ using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Threading;
 using hue_lights.Core;
@@ -113,6 +114,16 @@ public sealed class SmokeTests : IDisposable
         Assert.Contains("Plafondlamp", shown);
         Assert.DoesNotContain("Keuken", shown);
         Assert.DoesNotContain(panel.HiddenTitle, shown);
+
+        // Te laag voor alle lampen, dus met een scrollbar.
+        window.Height = window.MinHeight;
+        window.UpdateLayout();
+        ScrollBar scrollBar = Assert.Single(Descendants(window).OfType<ScrollBar>(), bar => bar.IsVisible);
+        Assert.Equal(12, scrollBar.ActualWidth);
+        Assert.NotNull(scrollBar.Track);
+        ScrollBar.PageDownCommand.Execute(null, scrollBar);
+        window.UpdateLayout();
+        Assert.True(scrollBar.Value > 0);
 
         panel.OpenSettingsCommand.Execute(null);
         window.UpdateLayout();
